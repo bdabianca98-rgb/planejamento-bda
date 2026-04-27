@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Planejamento BDA</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #f7f5f0;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --border: #e2ddd5;
+    --border2: #ccc8bf;
+    --text: #1a1714;
+    --text2: #6b6560;
+    --text3: #a09b95;
+    --green: #1a7a5e;
+    --green-bg: #e8f5f0;
+    --blue: #1a4f85;
+    --blue-bg: #eaf1fa;
+    --amber: #7a4f10;
+    --red: #b03030;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.5; }
+
+  header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 2rem; display: flex; align-items: center; justify-content: space-between; height: 60px; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--text); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 700; font-family: 'DM Mono', monospace; }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .week-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px; }
+  .week-nav { display: flex; align-items: center; gap: 12px; }
+  .nav-btn { width: 34px; height: 34px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--surface); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text2); font-size: 16px; transition: background 0.15s; }
+  .nav-btn:hover { background: var(--surface2); }
+  .week-info { text-align: center; }
+  .week-title { font-size: 15px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .week-num { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+  .btn { height: 34px; padding: 0 14px; border: 1px solid var(--border2); border-radius: var(--radius-sm); background: var(--surface); color: var(--text); font-size: 13px; font-family: 'DM Sans', sans-serif; font-weight: 500; cursor: pointer; transition: background 0.15s; white-space: nowrap; }
+  .btn:hover { background: var(--surface2); }
+  .btn.primary { background: var(--text); color: #fff; border-color: var(--text); }
+  .btn.primary:hover { background: #333; }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* COPY BANNER */
+  .copy-banner { background: var(--blue-bg); border: 1px solid #b5d4f4; border-radius: var(--radius); padding: 14px 18px; margin-bottom: 1.5rem; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .copy-banner.hidden { display: none; }
+  .copy-banner p { font-size: 13px; color: var(--blue); flex: 1; }
+
+  /* METRICS */
+  .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+  .metric-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .metric-label { font-size: 11px; color: var(--text3); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 600; color: var(--text); font-family: 'DM Mono', monospace; line-height: 1; }
+  .metric-value.green { color: var(--green); }
+  .metric-value.amber { color: var(--amber); }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .prog-wrap { height: 4px; background: var(--surface2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+  .prog-fill { height: 100%; background: var(--green); border-radius: 99px; transition: width 0.4s ease; }
+
+  /* EMPTY STATE */
+  .empty-state { text-align: center; padding: 3rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1.5rem; }
+  .empty-state strong { display: block; font-size: 16px; margin-bottom: 6px; }
+  .empty-state p { color: var(--text2); font-size: 13px; margin-bottom: 16px; }
+
+  /* TABLE */
+  .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; overflow-x: auto; }
+  .hidden { display: none !important; }
+  table { width: 100%; border-collapse: collapse; min-width: 700px; }
+  thead th { padding: 10px 8px; text-align: center; font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.04em; background: var(--surface2); border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); white-space: nowrap; }
+  thead th.task-col { text-align: left; padding-left: 16px; min-width: 230px; }
+  thead th.day-col { min-width: 62px; }
+  thead th:last-child { border-right: none; width: 30px; }
+  tbody td { padding: 6px 8px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); text-align: center; vertical-align: middle; }
+  tbody td:last-child { border-right: none; }
+  tbody tr:last-child td { border-bottom: none; }
+  td.task-td { text-align: left; padding: 4px 8px 4px 4px; }
+
+  .task-input { width: 100%; border: 1.5px solid transparent; border-radius: var(--radius-sm); padding: 5px 8px; font-size: 13.5px; font-family: 'DM Sans', sans-serif; color: var(--text); background: transparent; outline: none; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .task-input:hover { border-color: var(--border2); background: var(--surface2); }
+  .task-input:focus { border-color: var(--text3); background: var(--surface); cursor: text; }
+  .task-input.done { color: var(--text3); text-decoration: line-through; }
+
+  .cb { width: 20px; height: 20px; border: 1.5px solid var(--border2); border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; background: var(--surface); transition: all 0.12s; margin: auto; }
+  .cb:hover { border-color: var(--green); background: var(--green-bg); }
+  .cb.on { background: var(--green); border-color: var(--green); }
+  .cb.on::after { content: ''; display: block; width: 10px; height: 10px; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 10 10' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='1.5,5 4,7.5 8.5,2.5' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: contain; background-repeat: no-repeat; }
+
+  .sec-row td { font-size: 11px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; padding: 6px 16px; border-bottom: 1px solid var(--border); }
+  .del-btn { background: transparent; border: none; cursor: pointer; color: var(--text3); font-size: 16px; padding: 0 4px; line-height: 1; transition: color 0.12s; display: block; margin: auto; }
+  .del-btn:hover { color: var(--red); }
+  .prog-row td { background: var(--surface2); padding: 10px 16px; }
+  .prog-row-inner { display: flex; align-items: center; gap: 14px; }
+  .prog-text { font-size: 12px; color: var(--text2); white-space: nowrap; font-family: 'DM Mono', monospace; }
+
+  .add-row td { padding: 8px; background: var(--surface2); }
+  .add-row input, .add-row select { height: 32px; font-size: 13px; border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 0 10px; background: var(--surface); color: var(--text); font-family: 'DM Sans', sans-serif; width: 100%; outline: none; }
+  .confirm-btn { height: 32px; padding: 0 14px; border: 1px solid var(--text); border-radius: var(--radius-sm); background: var(--text); color: #fff; font-size: 13px; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+  .confirm-btn:hover { background: #333; }
+
+  .hint { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+  .today-col { background: #f0faf6 !important; }
+  thead th.today-col { background: #d6f0e6 !important; color: var(--green) !important; }
+
+  /* COUNTER ROW */
+  .counter-row td { background: #fdf8ff; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: middle; padding: 6px 8px; text-align: center; }
+  .counter-row td:last-child { border-right: none; }
+  .counter-row td.task-td { text-align: left; padding: 4px 8px 4px 4px; }
+  .counter-input { width: 52px; height: 32px; border: 1.5px solid var(--border2); border-radius: var(--radius-sm); text-align: center; font-size: 15px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text); background: var(--surface); outline: none; transition: border-color 0.15s; -moz-appearance: textfield; }
+  .counter-input::-webkit-outer-spin-button, .counter-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .counter-input:focus { border-color: var(--green); }
+  .counter-input.weekend { background: var(--surface2); color: var(--text3); cursor: not-allowed; }
+  .counter-total { font-size: 13px; font-weight: 600; font-family: 'DM Mono', monospace; }
+  .counter-total.ok { color: var(--green); }
+  .counter-total.warn { color: var(--amber); }
+  .counter-total.bad { color: var(--red); }
+  .counter-label { display: flex; flex-direction: column; gap: 2px; }
+  .counter-label-main { font-size: 13.5px; color: var(--text); }
+  .counter-label-sub { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+  .meta-input { width: 48px; height: 24px; border: 1px solid var(--border2); border-radius: 4px; text-align: center; font-size: 12px; font-family: 'DM Mono', monospace; color: var(--text2); background: var(--surface); outline: none; -moz-appearance: textfield; }
+  .meta-input::-webkit-outer-spin-button, .meta-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .meta-input:focus { border-color: var(--text3); }
+
+  @media (max-width: 600px) { main { padding: 1rem; } header { padding: 0 1rem; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">B</div>
+    Planejamento BDA
+  </div>
+  <span id="sync-status" style="font-size:12px;font-family:'DM Mono',monospace;transition:color 0.3s;"></span>
+  <span id="header-date" style="font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;"></span>
+</header>
+
+<main>
+  <div class="week-bar">
+    <div class="week-nav">
+      <button class="nav-btn" onclick="changeWeek(-1)">&#8592;</button>
+      <div class="week-info">
+        <div class="week-title" id="week-title"></div>
+        <div class="week-num" id="week-num"></div>
+      </div>
+      <button class="nav-btn" onclick="changeWeek(1)">&#8594;</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn" onclick="toggleAddRow()">+ Nova tarefa</button>
+      <button class="btn primary" onclick="showCopyBanner()">↗ Copiar da semana anterior</button>
+    </div>
+  </div>
+
+  <div class="copy-banner hidden" id="copy-banner">
+    <p id="copy-text"></p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn" id="copy-btn-clean" onclick="doCopy(false)">Copiar sem marcações</button>
+      <button class="btn primary" id="copy-btn-marks" onclick="doCopy(true)">Copiar com marcações</button>
+      <button class="btn" onclick="hideCopyBanner()">Cancelar</button>
+    </div>
+  </div>
+
+  <div id="metrics" class="metrics"></div>
+
+  <div id="empty-state" class="empty-state hidden">
+    <strong>Semana sem tarefas configuradas</strong>
+    <p>Cada semana tem sua própria lista. Adicione tarefas novas ou copie da semana anterior.</p>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn" onclick="toggleAddRow()">+ Nova tarefa</button>
+      <button class="btn primary" onclick="showCopyBanner()">↗ Copiar da semana anterior</button>
+    </div>
+  </div>
+
+  <div class="table-card hidden" id="table-card">
+    <table>
+      <thead><tr id="header-row"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</main>
+
+<script>
+const SECTIONS = ['Prospecção','Leitura','Estudo','Exercício Físico'];
+const SEC_STYLE = {
+  'Prospecção':      { color:'#7B3F6E', bg:'#f8eef5' },
+  'Leitura':         { color:'#1a4f85', bg:'#eaf1fa' },
+  'Estudo':          { color:'#7a4f10', bg:'#fdf3e3' },
+  'Exercício Físico':{ color:'#1a6b3a', bg:'#eaf5ee' }
+};
+const DAY_LABELS = ['DOM','SEG','TER','QUA','QUI','SEX','SAB'];
+
+let weekOffset = 0;
+let allData = {};
+let showAdd = false;
+
+const SEED = [
+  {section:'Prospecção', name:'Chamar potenciais clientes', type:'counter', meta:30, counts:{}},
+  {section:'Prospecção', name:'Deixar cartões na Paparazzi'},
+  {section:'Prospecção', name:'Deixar cartões na Floricultura da Paula'},
+  {section:'Prospecção', name:'Post no insta todos os dias'},
+  {section:'Prospecção', name:'Post tiktok todos os dias'},
+  {section:'Prospecção', name:'Post linkedin 1x na semana'},
+  {section:'Prospecção', name:'Vídeo no YouTube 1x na semana'},
+  {section:'Prospecção', name:'Responder intencionalmente 5 stories por dia'},
+  {section:'Leitura',    name:'Leitura diária (30 min)'},
+  {section:'Estudo',     name:'Estudo do dia'},
+  {section:'Exercício Físico', name:'Corrida',    type:'exercise', unit:'km',  counts:{}, checks:{}},
+  {section:'Exercício Físico', name:'Pedal',      type:'exercise', unit:'km',  counts:{}, checks:{}},
+  {section:'Exercício Físico', name:'Musculação', type:'exercise', unit:'min', counts:{}, checks:{}},
+];
+
+function monOf(off) {
+  const n=new Date(), day=n.getDay();
+  const m=new Date(n);
+  m.setDate(n.getDate()-(day===0?6:day-1)+off*7);
+  m.setHours(0,0,0,0); return m;
+}
+function daysOf(off) {
+  const m=monOf(off);
+  return Array.from({length:7},(_,i)=>{ const d=new Date(m); d.setDate(m.getDate()+i); return d; });
+}
+function dk(d) { return d.toISOString().slice(0,10); }
+function wk(off) { return dk(daysOf(off)[0]); }
+function wn(off) {
+  const m=monOf(off), s=new Date(m.getFullYear(),0,1);
+  return Math.ceil(((m-s)/86400000+s.getDay()+1)/7);
+}
+function isToday(d) {
+  const n=new Date();
+  return d.getDate()===n.getDate()&&d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear();
+}
+function getData(off) {
+  const k=wk(off);
+  if (!allData[k]) allData[k]={ tasks: off===0 ? SEED.map(t=>({...t,checks:{}})) : [] };
+  return allData[k];
+}
+function save() { try{localStorage.setItem('bda_v3',JSON.stringify(allData));}catch(e){} }
+function load() { try{const s=localStorage.getItem('bda_v3');if(s)allData=JSON.parse(s);}catch(e){} }
+
+// ── SYNC COM GOOGLE DRIVE ─────────────────────────────────────
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbw602TinXWEsiK7EXXSEZeNlj-voLcx6nOIvCF3_NMUlKrYEYFV6A_199foy6xLnc1agw/exec';
+let saveTimer=null;
+
+function showStatus(msg,color='var(--text3)'){
+  const el=document.getElementById('sync-status');
+  if(el){el.textContent=msg;el.style.color=color;}
+}
+
+function saveRemote(){
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{
+    showStatus('Salvando…');
+    fetch(SCRIPT_URL+'?action=save',{method:'POST',body:JSON.stringify(allData)})
+      .then(r=>r.json())
+      .then(r=>{ showStatus(r.ok?'✓ Salvo no Drive':'Erro ao salvar',r.ok?'var(--green)':'var(--red)'); setTimeout(()=>showStatus(''),3000); })
+      .catch(()=>{ showStatus('Sem conexão — salvo localmente','var(--amber)'); setTimeout(()=>showStatus(''),4000); });
+  },1000);
+}
+
+function loadRemote(){
+  showStatus('Sincronizando…');
+  fetch(SCRIPT_URL+'?action=load')
+    .then(r=>r.json())
+    .then(r=>{
+      if(r.data){ const remote=JSON.parse(r.data); if(Object.keys(remote).length>0){ allData=remote; try{localStorage.setItem('bda_v3',JSON.stringify(allData));}catch(e){} } }
+      showStatus('✓ Sincronizado','var(--green)');
+      render();
+      setTimeout(()=>showStatus(''),3000);
+    })
+    .catch(()=>{ showStatus('Offline — dados locais','var(--amber)'); render(); setTimeout(()=>showStatus(''),4000); });
+}
+
+function render() {
+  const days=daysOf(weekOffset), wd=getData(weekOffset), tasks=wd.tasks;
+  const start=days[0], end=days[6];
+  const fmt=d=>`${DAY_LABELS[d.getDay()]} ${d.getDate().toString().padStart(2,'0')}`;
+  const p2=n=>n.toString().padStart(2,'0');
+
+  document.getElementById('week-title').textContent=
+    `${p2(start.getDate())}/${p2(start.getMonth()+1)} — ${p2(end.getDate())}/${p2(end.getMonth()+1)}`;
+  document.getElementById('week-num').textContent=`Semana ${wn(weekOffset)}`;
+  const now=new Date();
+  document.getElementById('header-date').textContent=`${p2(now.getDate())}/${p2(now.getMonth()+1)}/${now.getFullYear()}`;
+
+  const isEmpty=tasks.length===0;
+  document.getElementById('empty-state').classList.toggle('hidden', !isEmpty||showAdd);
+  document.getElementById('table-card').classList.toggle('hidden', isEmpty&&!showAdd);
+
+  if (isEmpty&&!showAdd) { renderMetrics(0,0,{}); return; }
+
+  // Header
+  document.getElementById('header-row').innerHTML=
+    `<th style="width:36px;"></th>`+
+    `<th class="task-col">Tarefa</th>`+
+    days.map(d=>`<th class="day-col ${isToday(d)?'today-col':''}">${fmt(d)}</th>`).join('')+
+    `<th></th>`;
+
+  let html='', tc=0, tp=0, sc={};
+
+  SECTIONS.forEach(sec=>{
+    const st=tasks.filter(t=>t.section===sec);
+    if(!st.length) return;
+    const {color,bg}=SEC_STYLE[sec];
+    html+=`<tr class="sec-row"><td colspan="${days.length+3}" style="background:${bg};color:${color};">${sec}</td></tr>`;
+    let sd=0,stt=0;
+    st.forEach(task=>{
+      const gi=tasks.indexOf(task);
+
+      // --- COUNTER ROW ---
+      if(task.type==='counter'){
+        const meta=task.meta||30;
+        let weekTotal=0;
+        const cells=days.map(d=>{
+          const key=dk(d);
+          const val=(task.counts&&task.counts[key]!=null?task.counts[key]:'');
+          weekTotal+=(parseInt(val)||0);
+          const tc2=isToday(d)?'today-col':'';
+          return `<td class="${tc2} counter-row">
+            <input type="number" class="counter-input" min="0" max="999"
+              value="${val}" placeholder="0"
+              onchange="setCount(${gi},'${key}',this.value)"
+              oninput="setCount(${gi},'${key}',this.value)"/>
+          </td>`;
+        }).join('');
+        const totalCls=weekTotal>=meta?'ok':weekTotal>=meta*0.5?'warn':'bad';
+        const displayName=`Chamar ${meta} potenciais clientes`;
+        const doneCls=weekTotal>0?'on':'';
+        html+=`<tr class="counter-row">
+          <td class="counter-row" style="border-bottom:1px solid var(--border);border-right:1px solid var(--border);"></td>
+          <td class="task-td counter-row">
+            <input class="task-input" value="${displayName.replace(/"/g,'&quot;')}" readonly style="cursor:default;"/>
+          </td>
+          ${cells}
+          <td class="counter-row" style="text-align:center;">
+            <div class="counter-total ${totalCls}" title="${Math.round(weekTotal/meta*100)}% da meta">${weekTotal}/${meta}</div>
+          </td>
+        </tr>`;
+        // count toward section metrics as fraction
+        sd+=weekTotal; stt+=meta;
+        tc+=weekTotal; tp+=meta;
+        return;
+      }
+
+      // --- EXERCISE ROW (checkbox + counter) ---
+      if(task.type==='exercise'){
+        const unit=task.unit||'min';
+        let weekTotal=0;
+        const cells=days.map(d=>{
+          const key=dk(d);
+          const on=!!task.checks[key];
+          const val=(task.counts&&task.counts[key]!=null&&task.counts[key]!=='')?task.counts[key]:'';
+          if(val!=='') weekTotal+=(parseFloat(val)||0);
+          const tc2=isToday(d)?'today-col':'';
+          return `<td class="${tc2}" style="padding:4px 6px;">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+              <div class="cb ${on?'on':''}" onclick="toggleExCheck(${gi},'${key}')" style="margin:0;"></div>
+              <input type="number" class="counter-input" min="0" max="9999" step="0.1"
+                value="${val}" placeholder="0"
+                style="width:48px;font-size:12px;"
+                onchange="setExCount(${gi},'${key}',this.value)"
+                oninput="setExCount(${gi},'${key}',this.value)"/>
+            </div>
+          </td>`;
+        }).join('');
+        const doneDays=days.filter(d=>!!task.checks[dk(d)]).length;
+        const isDone=!!task.done;
+        // metrics handled at section level for Exercício Físico
+        html+=`<tr>
+          <td style="text-align:center;border-bottom:1px solid var(--border);border-right:1px solid var(--border);">
+            <div class="cb ${isDone?'on':''}" onclick="toggleDone(${gi})" style="margin:auto;cursor:pointer;" title="${isDone?'Desmarcar':'Marcar como concluída'}"></div>
+          </td>
+          <td class="task-td">
+            <input class="task-input ${isDone?'done':''}" value="${task.name.replace(/"/g,'&quot;')}"
+              onchange="rename(${gi},this.value)" onblur="rename(${gi},this.value)" title="Clique para editar"/>
+            <div style="font-size:11px;color:var(--text3);padding-left:8px;margin-top:2px;">Total: <strong>${weekTotal.toFixed(weekTotal%1===0?0:1)} ${unit}</strong></div>
+          </td>
+          ${cells}
+          <td><button class="del-btn" onclick="remove(${gi})">×</button></td>
+        </tr>`;
+        return;
+      }
+
+      // --- NORMAL CHECKBOX ROW ---
+      let rd=0;
+      const isDone = !!task.done;
+      const cbs=days.map(d=>{
+        const key=dk(d),on=!!task.checks[key];
+        if(on) rd++;
+        return `<td class="${isToday(d)?'today-col':''}"><div class="cb ${on?'on':''}" onclick="toggle(${gi},'${key}')"></div></td>`;
+      }).join('');
+      // If manually marked done = 100%, otherwise count checked days
+      if(isDone){ sd+=7; stt+=7; tc+=7; tp+=7; }
+      else { sd+=rd; stt+=7; tc+=rd; tp+=7; }
+      html+=`<tr>
+        <td style="text-align:center;border-bottom:1px solid var(--border);border-right:1px solid var(--border);">
+          <div class="cb ${isDone?'on':''}" onclick="toggleDone(${gi})" style="margin:auto;cursor:pointer;" title="${isDone?'Marcar como não concluída':'Marcar como concluída'}"></div>
+        </td>
+        <td class="task-td"><input class="task-input ${isDone?'done':''}" value="${task.name.replace(/"/g,'&quot;')}"
+          onchange="rename(${gi},this.value)" onblur="rename(${gi},this.value)" title="Clique para editar"/></td>
+        ${cbs}
+        <td><button class="del-btn" onclick="remove(${gi})">×</button></td>
+      </tr>`;
+    });
+    // Métricas especiais para Exercício Físico: conta dias com pelo menos 1 exercício marcado
+    if(sec==='Exercício Físico'){
+      const exTasks=st.filter(t=>t.type==='exercise');
+      const isDoneSec=exTasks.every(t=>!!t.done);
+      if(isDoneSec){ sc[sec]={done:7,total:7}; tc+=7; tp+=7; }
+      else {
+        const activeDays=days.filter(d=>{
+          const key=dk(d);
+          return exTasks.some(t=>!!t.checks&&!!t.checks[key]);
+        }).length;
+        sc[sec]={done:activeDays,total:7};
+        tc+=activeDays; tp+=7;
+      }
+    } else {
+      sc[sec]={done:sd,total:stt};
+    }
+  });
+
+  if(showAdd){
+    html+=`<tr class="add-row">
+      <td></td>
+      <td colspan="2"><input type="text" id="nn" placeholder="Nome da tarefa" onkeydown="if(event.key==='Enter')addTask()"/></td>
+      <td colspan="3"><select id="ns">${SECTIONS.map(s=>`<option>${s}</option>`).join('')}</select></td>
+      <td colspan="${days.length-3}"></td>
+      <td colspan="2" style="text-align:right;padding-right:8px;"><button class="confirm-btn" onclick="addTask()">Adicionar</button></td>
+    </tr>`;
+  }
+
+  const pct=tp?Math.round(tc/tp*100):0;
+  html+=`<tr class="prog-row"><td colspan="${days.length+3}">
+    <div class="prog-row-inner">
+      <span class="prog-text">Progresso: <strong>${pct}%</strong> (${tc}/${tp})</span>
+      <div style="flex:1"><div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div></div>
+    </div>
+  </td></tr>`;
+
+  document.getElementById('tbody').innerHTML=html;
+  renderMetrics(tc,tp,sc);
+  if(showAdd) setTimeout(()=>document.getElementById('nn')?.focus(),50);
+}
+
+function renderMetrics(tc,tp,sc){
+  const pct=tp?Math.round(tc/tp*100):0;
+  const cls=pct>=70?'green':pct>=30?'amber':'';
+  let h=`<div class="metric-card">
+    <div class="metric-label">Geral da semana</div>
+    <div class="metric-value ${cls}">${pct}%</div>
+    <div class="metric-sub">${tc} de ${tp} tarefas</div>
+    <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+  </div>`;
+  SECTIONS.forEach(sec=>{
+    if(!sc[sec]) return;
+    const {done,total}=sc[sec], p=total?Math.round(done/total*100):0;
+    h+=`<div class="metric-card">
+      <div class="metric-label">${sec}</div>
+      <div class="metric-value ${p>=70?'green':p>=30?'amber':''}">${p}%</div>
+      <div class="metric-sub">${done} de ${total} marcados</div>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${p}%"></div></div>
+    </div>`;
+  });
+  document.getElementById('metrics').innerHTML=h;
+}
+
+function toggleExCheck(idx,key){
+  const tasks=getData(weekOffset).tasks;
+  if(!tasks[idx].checks) tasks[idx].checks={};
+  tasks[idx].checks[key]=!tasks[idx].checks[key];
+  save();saveRemote();render();
+}
+function setExCount(idx,key,val){
+  const tasks=getData(weekOffset).tasks;
+  if(!tasks[idx].counts) tasks[idx].counts={};
+  const v=parseFloat(val);
+  tasks[idx].counts[key]=isNaN(v)?'':Math.max(0,v);
+  save();saveRemote();render();
+}
+function toggleDone(idx){
+  const tasks=getData(weekOffset).tasks;
+  tasks[idx].done=!tasks[idx].done;
+  save();saveRemote();render();
+}
+function toggle(idx,key){
+  getData(weekOffset).tasks[idx].checks[key]=!getData(weekOffset).tasks[idx].checks[key];
+  save();saveRemote();render();
+}
+function setCount(idx,key,val){
+  const tasks=getData(weekOffset).tasks;
+  if(!tasks[idx].counts) tasks[idx].counts={};
+  tasks[idx].counts[key]=Math.max(0,parseInt(val)||0);
+  save();saveRemote();render();
+}
+function setMeta(idx,val){
+  const tasks=getData(weekOffset).tasks;
+  tasks[idx].meta=Math.max(1,parseInt(val)||30);
+  save();saveRemote();render();
+}
+function rename(idx,v){
+  v=v.trim();if(!v)return;
+  const t=getData(weekOffset).tasks;
+  if(t[idx].name!==v){t[idx].name=v;save();saveRemote();}
+}
+function remove(idx){ getData(weekOffset).tasks.splice(idx,1);save();saveRemote();render(); }
+function changeWeek(d){ weekOffset+=d;showAdd=false;hideCopyBanner();render(); }
+function toggleAddRow(){
+  showAdd=!showAdd;
+  document.getElementById('empty-state').classList.add('hidden');
+  document.getElementById('table-card').classList.remove('hidden');
+  render();
+}
+function addTask(){
+  const name=document.getElementById('nn')?.value.trim();
+  const sec=document.getElementById('ns')?.value;
+  if(!name)return;
+  getData(weekOffset).tasks.push({section:sec,name,checks:{}});
+  showAdd=false;save();saveRemote();render();
+}
+
+// COPY LOGIC
+function showCopyBanner(){
+  const prevOff=weekOffset-1;
+  const prev=allData[wk(prevOff)];
+  const pn=wn(prevOff);
+  const days=daysOf(prevOff), p2=n=>n.toString().padStart(2,'0');
+  const label=`${p2(days[0].getDate())}/${p2(days[0].getMonth()+1)}–${p2(days[6].getDate())}/${p2(days[6].getMonth()+1)}`;
+  const banner=document.getElementById('copy-banner');
+  const text=document.getElementById('copy-text');
+  const b1=document.getElementById('copy-btn-clean');
+  const b2=document.getElementById('copy-btn-marks');
+  if(!prev||!prev.tasks.length){
+    text.innerHTML=`<strong>A semana ${pn} (${label}) não tem tarefas cadastradas.</strong> Navegue até ela e adicione as tarefas primeiro.`;
+    b1.style.display='none'; b2.style.display='none';
+  } else {
+    text.innerHTML=`Copiar as <strong>${prev.tasks.length} tarefas</strong> da semana ${pn} (${label}) para esta semana?`;
+    b1.style.display=''; b2.style.display='';
+  }
+  banner.classList.remove('hidden');
+}
+function hideCopyBanner(){ document.getElementById('copy-banner').classList.add('hidden'); }
+function doCopy(withChecks){
+  const prev=allData[wk(weekOffset-1)];
+  if(!prev||!prev.tasks.length){hideCopyBanner();return;}
+  const current=getData(weekOffset).tasks;
+  const existingNames=new Set(current.map(t=>t.name));
+  prev.tasks.forEach(t=>{
+    if(!existingNames.has(t.name)){
+      const copy={section:t.section, name:t.name};
+      if(t.type==='counter'){ copy.type='counter'; copy.meta=t.meta||30; copy.counts=withChecks?{...t.counts}:{}; }
+      else if(t.type==='exercise'){ copy.type='exercise'; copy.unit=t.unit||'min'; copy.counts=withChecks?{...t.counts}:{}; copy.checks=withChecks?{...t.checks}:{}; }
+      else { copy.checks=withChecks?{...t.checks}:{}; }
+      current.push(copy);
+    }
+  });
+  hideCopyBanner();save();saveRemote();render();
+}
+
+// Carrega local primeiro, depois sincroniza com Drive
+try{ const s=localStorage.getItem('bda_v3'); if(s) allData=JSON.parse(s); }catch(e){}
+render();
+loadRemote();
+</script>
+</body>
+</html>
